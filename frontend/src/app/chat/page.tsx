@@ -155,7 +155,7 @@ export default function ChatPage() {
                 {/* Messages Feed */}
                 <div className="flex-1 overflow-y-auto w-full">
                     {messages.length === 1 && (
-                        <div className="h-full flex flex-col items-center justify-center p-8 max-w-5xl mx-auto">
+                        <div className="h-full flex flex-col items-center justify-center p-8 pb-44 max-w-5xl mx-auto">
                             <div className="w-16 h-16 rounded-2xl bg-srm-maroon flex items-center justify-center text-white shadow-xl mb-6">
                                 <Bot size={32} />
                             </div>
@@ -169,11 +169,11 @@ export default function ChatPage() {
                                     { icon: <Sparkles size={16} />, text: "Available scholarships for merit students" }
                                 ].map((s, i) => (
                                     <button onClick={() => handleSuggestion(s.text)} key={i} className="flex items-center justify-between p-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition-all group text-left">
-                                        <div className="flex items-center gap-3">
-                                            <span className="text-gray-400 group-hover:text-srm-maroon">{s.icon}</span>
-                                            <span className="text-sm font-medium text-gray-700">{s.text}</span>
+                                        <div className="flex items-center gap-3 flex-1 min-w-0">
+                                            <span className="text-gray-400 group-hover:text-srm-maroon flex-shrink-0">{s.icon}</span>
+                                            <span className="text-sm font-medium text-gray-700 truncate">{s.text}</span>
                                         </div>
-                                        <ChevronRight size={14} className="text-gray-300 group-hover:text-gray-500" />
+                                        <ChevronRight size={14} className="text-gray-300 group-hover:text-gray-500 flex-shrink-0 ml-2" />
                                     </button>
                                 ))}
                             </div>
@@ -221,12 +221,12 @@ export default function ChatPage() {
                 {/* Input Area */}
                 <div className="absolute bottom-0 left-0 right-0 py-6 bg-gradient-to-t from-white via-white to-transparent">
                     <div className="input-container">
-                        <div className="relative flex items-center">
-                            <button className="absolute left-4 text-gray-400 hover:text-gray-600">
+                        <div className="relative max-w-5xl mx-auto w-full flex items-center">
+                            <button className="absolute left-4 z-10 text-gray-400 hover:text-gray-600">
                                 <Paperclip size={20} />
                             </button>
                             <textarea
-                                className="chat-input px-12 resize-none max-h-40 min-h-[52px] max-w-5xl mx-auto w-full"
+                                className="chat-input pl-12 pr-12 resize-none max-h-40 min-h-[52px] w-full"
                                 placeholder="Message Admission AI..."
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
@@ -238,10 +238,10 @@ export default function ChatPage() {
                                 }}
                                 rows={1}
                             />
-                            <button 
+                            <button
                                 onClick={handleSend}
                                 disabled={loading || !input.trim()}
-                                className="absolute right-2 w-8 h-8 rounded-lg bg-gray-900 text-white flex items-center justify-center hover:bg-gray-700 disabled:bg-gray-200 disabled:text-gray-400 transition-all"
+                                className="absolute right-3 z-10 w-8 h-8 rounded-lg bg-gray-900 text-white flex items-center justify-center hover:bg-gray-700 disabled:bg-gray-200 disabled:text-gray-400 transition-all"
                             >
                                 <Send size={16} />
                             </button>

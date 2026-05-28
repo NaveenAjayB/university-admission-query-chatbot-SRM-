@@ -2,7 +2,7 @@ const pool = require('../config/db');
 const ollama = require('ollama').default;
 
 exports.chat = async (req, res) => {
-    const { message, history } = req.body;
+    const { message, history, sessionId } = req.body;
     const userId = req.user ? req.user.id : null;
 
     try {
@@ -11,6 +11,21 @@ exports.chat = async (req, res) => {
         let hostels = [];
         let courses = [];
         const keywords = message.toLowerCase().split(' ');
+
+        // 1a. Retrieve recent conversation memory for authenticated users (indexed retrieval)
+        if (userId) {
+            const [recentMemory] = await pool.query(
+                `SELECT role, content FROM conversation_memory
+                 WHERE user_id = ?
+                 ORDER BY created_at DESC
+                 LIMIT 10`,
+                [userId]
+            );
+            if (recentMemory.length > 0) {
+                const memoryLines = recentMemory.reverse().map(m => `[${m.role}]: ${m.content}`).join('\n');
+                context += `\n[PAST CONVERSATION MEMORY FOR THIS USER]\n${memoryLines}\n`;
+            }
+        }
 
         // Injecting authentic internal SRM KTR institutional knowledge
         context += `
@@ -91,11 +106,21 @@ SRM Institute of Science and Technology (SRMIST) Kattankulathur (KTR) Main Campu
             }
         }
 
-        // 4. Log Activity
+        // 4. Persist to memory + activity log for authenticated users
         if (userId) {
+            const sid = sessionId || null;
+            const topicKeywords = JSON.stringify(keywords.slice(0, 10));
+            await pool.query(
+                'INSERT INTO conversation_memory (user_id, session_id, role, content, topic_keywords) VALUES (?, ?, ?, ?, ?)',
+                [userId, sid, 'user', message, topicKeywords]
+            );
+            await pool.query(
+                'INSERT INTO conversation_memory (user_id, session_id, role, content, topic_keywords) VALUES (?, ?, ?, ?, ?)',
+                [userId, sid, 'assistant', botReply.substring(0, 2000), topicKeywords]
+            );
             await pool.query(
                 'INSERT INTO activity_history (user_id, action_type, description) VALUES (?, ?, ?)',
-                [userId, 'CHAT_QUERY', `Q: ${message} | A: ${botReply.substring(0, 50)}...`]
+                [userId, 'CHAT_QUERY', `Q: ${message.substring(0, 100)} | A: ${botReply.substring(0, 50)}...`]
             );
         }
 

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { ArrowRight, BookOpen, GraduationCap, Users } from 'lucide-react';
 import axios from 'axios';
+import { GoogleLogin } from '@react-oauth/google';
 
 export default function AccessPortalPage() {
     const [accessMode, setAccessMode] = useState<'student' | 'general'>('student');
@@ -44,6 +45,19 @@ export default function AccessPortalPage() {
             login(res.data.token, res.data.user);
         } catch (err: any) {
             setError(err.response?.data?.message || 'Access denied. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleGoogleSuccess = async (credential: string) => {
+        setLoading(true);
+        setError('');
+        try {
+            const res = await axios.post('http://localhost:5000/api/auth/google-verify', { credential });
+            login(res.data.token, res.data.user);
+        } catch (err: any) {
+            setError(err.response?.data?.message || 'Google login failed. Please try again.');
         } finally {
             setLoading(false);
         }
@@ -147,18 +161,38 @@ export default function AccessPortalPage() {
                     )}
 
                     {accessMode === 'general' && (
-                        <div className="space-y-6 text-center animate-in fade-in slide-in-from-bottom-4 duration-500 py-6">
-                            <div className="w-20 h-20 mx-auto bg-gray-50 rounded-full flex items-center justify-center border border-gray-100 mb-4">
+                        <div className="space-y-5 text-center animate-in fade-in slide-in-from-bottom-4 duration-500 py-4">
+                            <div className="w-20 h-20 mx-auto bg-gray-50 rounded-full flex items-center justify-center border border-gray-100">
                                 <Users size={32} className="text-gray-400" />
                             </div>
                             <h3 className="text-xl font-bold text-gray-900">Guest Access</h3>
                             <p className="text-gray-500 text-sm max-w-xs mx-auto">
-                                Ask General AI about admission requirements, course fees, and campus facilities without an account.
+                                Ask the AI about admission requirements, course fees, and campus facilities.
                             </p>
-                            <button 
+
+                            {/* Google OAuth */}
+                            <div className="flex flex-col items-center gap-3">
+                                <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">Sign in with Google</p>
+                                <GoogleLogin
+                                    onSuccess={(cr) => cr.credential && handleGoogleSuccess(cr.credential)}
+                                    onError={() => setError('Google sign-in failed. Please try another method.')}
+                                    theme="outline"
+                                    shape="rectangular"
+                                    size="large"
+                                    width="320"
+                                />
+                            </div>
+
+                            <div className="flex items-center gap-3">
+                                <div className="flex-1 h-px bg-gray-100" />
+                                <span className="text-xs text-gray-400">or</span>
+                                <div className="flex-1 h-px bg-gray-100" />
+                            </div>
+
+                            <button
                                 onClick={handleGeneralAccess}
                                 disabled={loading}
-                                className="w-full py-3.5 bg-gray-900 text-white rounded-xl font-semibold shadow-premium hover:bg-gray-800 transition-all flex items-center justify-center gap-2 mt-4"
+                                className="w-full py-3.5 bg-gray-900 text-white rounded-xl font-semibold shadow-premium hover:bg-gray-800 transition-all flex items-center justify-center gap-2"
                             >
                                 {loading ? 'Initializing Session...' : 'Continue as Guest'} <ArrowRight size={18} />
                             </button>
