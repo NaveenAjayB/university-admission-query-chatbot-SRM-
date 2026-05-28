@@ -61,6 +61,25 @@ body {
   @apply w-full px-5 py-3.5 pr-12 rounded-2xl bg-white border border-gray-200 shadow-premium focus:ring-0 focus:border-gray-300 outline-none transition-all placeholder-gray-400 text-gray-800;
 }
 
+/* Blob animation — used on the landing page background */
+@keyframes blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%       { transform: translate(30px, -20px) scale(1.05); }
+  66%       { transform: translate(-20px, 20px) scale(0.97); }
+}
+
+.animate-blob {
+  animation: blob 8s ease-in-out infinite;
+}
+
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+
+.animation-delay-4000 {
+  animation-delay: 4s;
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 5px;

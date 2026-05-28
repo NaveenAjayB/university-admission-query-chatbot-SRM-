@@ -14,7 +14,7 @@ export default function Home() {
         <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-srm-maroon/20 rounded-full blur-[120px] animate-blob" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-indigo-900/20 rounded-full blur-[120px] animate-blob animation-delay-2000" />
         <div className="absolute top-[40%] left-[40%] w-[300px] h-[300px] bg-srm-gold/10 rounded-full blur-[100px] animate-blob animation-delay-4000" />
-        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150"></div>
+        <div className="absolute inset-0 opacity-10" style={{backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E\")"}}></div>
       </div>
 
       <div className="relative z-10 container mx-auto px-6 flex flex-col items-center justify-center min-h-screen pt-20">
@@ -30,7 +30,7 @@ export default function Home() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
             </span>
-            <span className="text-xs font-medium text-indigo-300 tracking-wider uppercase">Admissions 2024-25 Live</span>
+            <span className="text-xs font-medium text-indigo-300 tracking-wider uppercase">Admissions 2025-26 Live</span>
           </div>
 
           <h1 className="text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-white/50 mb-8 tracking-tight leading-none">

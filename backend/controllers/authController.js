@@ -97,45 +97,49 @@ exports.login = async (req, res) => {
 exports.adminLogin = async (req, res) => {
     const { username, key } = req.body;
 
+    if (!username || !key) {
+        return res.status(400).json({ message: 'Username and key are required.' });
+    }
+
     try {
-        // Hardcoded Credential Check as per user request
-        if (username === 'naveen' && key === '1234567890') {
+        // Look up admin user by name (UPPER — trigger converts on insert)
+        const [admins] = await pool.query(
+            "SELECT * FROM users WHERE role = 'admin' AND UPPER(name) = ? LIMIT 1",
+            [username.toUpperCase()]
+        );
 
-            // Check if admin user exists in DB, if not create/fetch a placeholder admin user
-            // For simplicity in this specific request, we will treating this as a system bypass
-            // But we need a valid user ID for the token to work with foreign keys (logs)
-
-            // Let's see if a user with role 'admin' exists, if not create one
-            let [admins] = await pool.query("SELECT * FROM users WHERE role = 'admin' LIMIT 1");
-            let adminUser;
-
-            if (admins.length === 0) {
-                // Create the system admin if not exists
-                const [result] = await pool.query(
-                    "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)",
-                    ['System Admin', 'admin@srmist.edu.in', 'SYSTEM_KEY_ACCESS', 'admin']
-                );
-                adminUser = { id: result.insertId, name: 'System Admin', email: 'admin@srmist.edu.in', role: 'admin' };
-            } else {
-                adminUser = admins[0];
-            }
-
-            const token = jwt.sign(
-                { id: adminUser.id, role: 'admin', name: adminUser.name },
-                process.env.JWT_SECRET || 'your_jwt_secret_key',
-                { expiresIn: '12h' }
-            );
-
-            // Log Admin Login
-            await pool.query(
-                'INSERT INTO login_logs (user_id, ip_address, device) VALUES (?, ?, ?)',
-                [adminUser.id, req.ip || null, 'Admin Console Access']
-            );
-
-            return res.json({ token, user: { id: adminUser.id, name: adminUser.name, role: 'admin' } });
-        } else {
+        if (admins.length === 0) {
             return res.status(401).json({ message: 'Invalid Admin Credentials' });
         }
+
+        const adminUser = admins[0];
+
+        // Compare key against bcrypt hash stored in DB
+        if (!adminUser.password_hash || adminUser.password_hash === 'SYSTEM_KEY_ACCESS') {
+            // Not yet migrated — prompt admin to run the password migration script
+            return res.status(401).json({
+                message: 'Admin password not configured. Run: node migrations/002_set_admin_password.js'
+            });
+        }
+
+        const isMatch = await bcrypt.compare(key, adminUser.password_hash);
+        if (!isMatch) {
+            return res.status(401).json({ message: 'Invalid Admin Credentials' });
+        }
+
+        const token = jwt.sign(
+            { id: adminUser.id, role: 'admin', name: adminUser.name },
+            process.env.JWT_SECRET || 'your_jwt_secret_key',
+            { expiresIn: '12h' }
+        );
+
+        await pool.query(
+            'INSERT INTO login_logs (user_id, ip_address, device) VALUES (?, ?, ?)',
+            [adminUser.id, req.ip || null, 'Admin Console Access']
+        );
+
+        return res.json({ token, user: { id: adminUser.id, name: adminUser.name, role: 'admin' } });
+
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: 'Server error during admin login: ' + error.message });
