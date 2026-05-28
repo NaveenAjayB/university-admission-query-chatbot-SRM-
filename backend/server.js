@@ -3,29 +3,28 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const passport = require('passport');
 const cookieSession = require('cookie-session');
+const { authLimiter, guestLimiter, chatLimiter } = require('./middleware/rateLimiter');
+const { sanitizeMiddleware } = require('./middleware/sanitize');
 
 dotenv.config();
 
 const app = express();
 
-// Middleware
 app.use(express.json());
 app.use(cors({
-    origin: 'http://localhost:3000',
+    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
     credentials: true
 }));
 
-// Session Management
 app.use(cookieSession({
     name: 'session',
     keys: [process.env.SESSION_SECRET || 'secret'],
-    maxAge: 24 * 60 * 60 * 1000 // 24 hours
+    maxAge: 24 * 60 * 60 * 1000
 }));
 
 app.use(passport.initialize());
 app.use(passport.session());
 
-// Routes
 app.get('/', (req, res) => {
     res.send('UNIVERSITY ADMISSION QUERY.AI API is running');
 });
@@ -36,14 +35,20 @@ const studentRoutes = require('./routes/studentRoutes');
 const generalRoutes = require('./routes/generalRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 
-app.use('/api/auth', authRoutes);
+// Rate-limited auth routes
+app.use('/api/auth', authLimiter, authRoutes);
+
+// Extra strict limit on the guest-access endpoint
+app.use('/api/auth/general-access', guestLimiter);
+
+// Chat with input sanitization + rate limiting
+app.use('/api/chat', chatLimiter, sanitizeMiddleware, chatRoutes);
+
 app.use('/api/admin', adminRoutes);
 app.use('/api/student', studentRoutes);
 app.use('/api/general', generalRoutes);
-app.use('/api/chat', chatRoutes);
 
 const PORT = process.env.PORT || 5000;
-
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
