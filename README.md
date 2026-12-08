@@ -95,4 +95,4 @@ Open the app in your browser at `http://localhost:3000`.
 
 ## Contacts
 
-For issues or contribution, use the repository owner contact details.
+For issues or contribution, use the repository owner contact details..
